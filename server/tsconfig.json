@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    /* File Layout */
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    /* Module & Environment Settings */
+    "target": "es2020",
+    "module": "node16",
+    "moduleResolution": "node16",
+    "types": ["node"],
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+
+    /* Outputs */
+    "sourceMap": true,
+
+    /* Strict Typechecking & Compatibility */
+    "strict": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": false
+  },
+  "include": ["src/**/*"]
+}

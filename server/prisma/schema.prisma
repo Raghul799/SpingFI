@@ -1,0 +1,135 @@
+// server/prisma/schema.prisma
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum TransactionType {
+  DEBIT
+  CREDIT
+}
+
+enum PaymentMethod {
+  UPI
+  CARD
+  NET_BANKING
+  CASH
+  UNKNOWN
+}
+
+enum IngestionSource {
+  STATEMENT_UPLOAD
+  SMS_LISTENER
+  EMAIL_PARSER
+  MANUAL_ENTRY
+  UPI_NOTIFICATION
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String?
+  googleId      String?        @unique
+  fullName      String
+  role          Role           @default(USER)
+  monthlyIncome Float          @default(0.0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  transactions  Transaction[]
+  budgets       Budget[]
+  goals         Goal[]
+  subscriptions Subscription[]
+  aiReports     AIReport[]
+
+  @@index([email])
+}
+
+model Transaction {
+  id              String          @id @default(uuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount          Float
+  type            TransactionType
+  category        String
+  rawDescription String
+  cleanMerchant   String
+  merchantId      String?
+  merchant        Merchant?       @relation(fields: [merchantId], references: [id])
+  paymentMethod   PaymentMethod   @default(UNKNOWN)
+  source          IngestionSource
+  isUnnecessary   Boolean         @default(false)
+  transactionDate DateTime
+  createdAt       DateTime        @default(now())
+
+  @@index([userId, transactionDate])
+  @@index([userId, category])
+}
+
+model Merchant {
+  id              String        @id @default(uuid())
+  name            String        @unique
+  defaultCategory String
+  riskScore       Float         @default(0.0)
+  transactions    Transaction[]
+}
+
+model Budget {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  String
+  allocated Float
+  month     Int
+  year      Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, category, month, year])
+}
+
+model Goal {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  targetAmount  Float
+  currentAmount Float     @default(0.0)
+  deadline      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Subscription {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchantName String
+  billingCycle String
+  amount       Float
+  nextDueDate  DateTime
+  isActive     Boolean  @default(true)
+}
+
+model AIReport {
+  id                   String   @id @default(uuid())
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  month                Int
+  year                 Int
+  moneyLeakScore       Float
+  financialHealthScore Float
+  predictedNextMonth   Float
+  insightsSummary      Json
+  createdAt            DateTime @default(now())
+
+  @@unique([userId, month, year])
+}
