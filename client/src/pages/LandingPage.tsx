@@ -5,7 +5,7 @@ import {
   ArrowRight,
   FileText,
   TrendingDown,
-  Target,
+  Cloud,
   ChevronDown,
   Check,
   Star,
@@ -32,6 +32,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [isDemoOpen, setIsDemoOpen] = useState(false);
   const [isAnnual, setIsAnnual] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  // Interactive 3D Card Position Swap State
+  const [activeCardIndex, setActiveCardIndex] = useState(1); // 1 = Center card initially
+  const [isCardPaused, setIsCardPaused] = useState(false);
+
+  React.useEffect(() => {
+    if (isCardPaused) return;
+    const timer = setInterval(() => {
+      setActiveCardIndex((prev) => (prev + 1) % 3);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isCardPaused]);
 
   // Parallax Scroll Hooks
   const { scrollY } = useScroll();
@@ -373,7 +384,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <div className="space-y-2.5">
                         <div className="p-3 bg-white border border-slate-300 rounded text-left space-y-1.5 shadow-2xs">
                           <div className="flex justify-between items-center text-xs">
-                            <span className="font-bold text-slate-900">Swiggy Bangalore</span>
+                            <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                              <img src="/Swigi.webp" alt="Swiggy" className="h-3.5 w-3.5 object-contain shrink-0" />
+                              Swiggy Bangalore
+                            </span>
                             <span className="font-bold text-rose-600">₹480</span>
                           </div>
                           <div className="flex justify-between items-center text-[10px] text-slate-500">
@@ -526,13 +540,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* 3. FEATURE COLLAGE SECTION */}
-      <section id="features" className="py-20 bg-white border-b border-slate-200/80">
+      <section id="features" className="py-12 sm:py-14 bg-white border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-6 sm:px-10">
-          <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+          <div className="text-center max-w-2xl mx-auto mb-6">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 mb-3.5 inline-block shadow-2xs">
               Features
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-2.5">
               Everything You Need to Run & Grow Your Money
             </h2>
             <p className="text-slate-500 text-sm font-normal">
@@ -540,83 +554,195 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </p>
           </div>
 
-          {/* 3-Card Collage Visual */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center pt-2">
-            {/* Left Card */}
-            <motion.div
-              whileHover={{ scale: 1.01 }}
-              className="bg-slate-900 text-white p-6 rounded-2xl border border-slate-800 shadow-lg lg:-rotate-1 hover:rotate-0 transition-all duration-300 space-y-3"
+          {/* 3D Perspective Conveyor Deck Carousel with Smooth Spring Glide Animation */}
+          <div
+            className="relative max-w-6xl mx-auto py-4 min-h-[460px] flex items-center justify-center px-4"
+            onMouseEnter={() => setIsCardPaused(true)}
+            onMouseLeave={() => setIsCardPaused(false)}
+          >
+            {/* Left & Right Interactive Control Arrows */}
+            <button
+              onClick={() => setActiveCardIndex((activeCardIndex + 2) % 3)}
+              className="absolute left-2 lg:left-8 z-40 w-11 h-11 rounded-full bg-white/90 shadow-md border border-slate-200 text-slate-700 hover:text-blue-600 hover:bg-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-110"
+              aria-label="Previous Feature"
             >
-              <div className="w-10 h-10 rounded-lg bg-blue-600/30 text-blue-400 flex items-center justify-center">
-                <FileText className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold">1-Click PDF Parser</h3>
-              <p className="text-xs sm:text-sm text-slate-400 font-normal leading-relaxed">
-                Drop your raw bank statements from HDFC, ICICI, SBI, or Axis. AI cleans raw merchant strings into plain readable titles.
-              </p>
-              <div className="bg-slate-800 p-3 rounded-lg text-xs space-y-1 border border-slate-700">
-                <div className="flex justify-between text-slate-300 font-mono text-xs">
-                  <span>SWIGGY*BANGALORE</span>
-                  <span className="text-rose-400 font-semibold">₹480</span>
-                </div>
-                <div className="text-xs text-emerald-400 font-medium">➔ Swiggy (Food & Dining)</div>
-              </div>
-            </motion.div>
+              <ChevronDown className="w-6 h-6 rotate-90" />
+            </button>
+            
+            <button
+              onClick={() => setActiveCardIndex((activeCardIndex + 1) % 3)}
+              className="absolute right-2 lg:right-8 z-40 w-11 h-11 rounded-full bg-white/90 shadow-md border border-slate-200 text-slate-700 hover:text-blue-600 hover:bg-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:scale-110"
+              aria-label="Next Feature"
+            >
+              <ChevronDown className="w-6 h-6 -rotate-90" />
+            </button>
 
-            {/* Center Main Feature Display Card */}
-            <motion.div
-              whileHover={{ scale: 1.01 }}
-              className="bg-gradient-to-b from-blue-600 to-indigo-700 text-white p-7 rounded-2xl shadow-xl shadow-blue-600/20 space-y-5 text-center z-10"
-            >
-              <div className="w-14 h-14 rounded-xl bg-white/20 text-white flex items-center justify-center mx-auto">
-                <TrendingDown className="w-7 h-7" />
-              </div>
-              <h3 className="text-2xl font-bold">SpringFi AI Leak Scanner</h3>
-              <p className="text-xs sm:text-sm text-blue-100 font-normal leading-relaxed">
-                Scans recurring micro-transactions, unused subscription charges, and impulse dining to assign your personal Money Leak Score.
-              </p>
-              <div className="bg-white/10 backdrop-blur-md p-3.5 rounded-xl border border-white/20 text-left space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold">Detected Discretionary Leaks</span>
-                  <span className="bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded text-[10px]">
-                    Alert
-                  </span>
-                </div>
-                <div className="text-2xl font-bold">₹8,420 / mo</div>
-                <div className="text-xs text-blue-100 font-normal">Potential annual savings: ₹1,01,040</div>
-              </div>
-            </motion.div>
+            {/* 3D Track Container */}
+            <div className="relative w-full max-w-5xl h-[450px] flex items-center justify-center perspective-[1200px]">
+              {[
+                {
+                  id: 0,
+                  cardClass: "bg-white bg-gradient-to-b from-blue-50 via-white to-indigo-50 text-slate-900 border border-blue-200 shadow-xl text-left",
+                  badgeClass: "w-14 h-14 rounded-2xl bg-blue-100 border border-blue-200 text-blue-600 flex items-center justify-center shadow-2xs",
+                  titleClass: "text-2xl text-slate-900 font-extrabold tracking-tight",
+                  descClass: "text-xs sm:text-sm text-slate-600 font-normal leading-relaxed mt-1",
+                  icon: <FileText className="w-7 h-7 text-blue-600" />,
+                  title: "1-Click Statement Parser",
+                  description: "Upload raw PDF statements from HDFC, ICICI, SBI, or Axis. AI instantly turns cryptic transaction codes into clean readable items.",
+                  innerPreview: (
+                    <div className="bg-slate-50 border border-blue-200/90 p-4 rounded-xl space-y-3 shadow-sm text-left">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="font-sans text-xs font-semibold text-slate-700 tracking-tight bg-slate-200/70 px-2 py-0.5 rounded border border-slate-300/80">
+                          POS SWIGGY BANGALORE-IN
+                        </span>
+                        <span className="font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md">₹480</span>
+                      </div>
+                      <div className="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+                        <span className="text-slate-500 font-medium flex items-center gap-1">
+                          <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                          AI Categorized:
+                        </span>
+                        <span className="font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-2xs">
+                          <img src="/Swigi.webp" alt="Swiggy" className="h-4 w-4 object-contain shrink-0" />
+                          <span>Swiggy Food & Dining</span>
+                        </span>
+                      </div>
+                    </div>
+                  )
+                },
+                {
+                  id: 1,
+                  cardClass: "bg-blue-700 bg-gradient-to-b from-blue-600 via-blue-700 to-indigo-800 text-white shadow-2xl shadow-blue-600/35 border border-blue-400/40 text-center",
+                  badgeClass: "w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md text-white border border-white/25 flex items-center justify-center mx-auto shadow-inner",
+                  titleClass: "text-2xl text-white font-extrabold tracking-tight",
+                  descClass: "text-xs sm:text-sm text-blue-100 font-normal leading-relaxed mt-1",
+                  icon: <TrendingDown className="w-7 h-7 text-white" />,
+                  title: "SpringFi AI Leak Scanner",
+                  description: "Scans recurring micro-transactions, unused subscription charges, and impulse dining to assign your personal Money Leak Score.",
+                  innerPreview: (
+                    <div className="bg-slate-900/50 backdrop-blur-md p-4 rounded-xl border border-white/20 text-left space-y-3 shadow-lg">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="font-bold text-white flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                          Discretionary Leak Alert
+                        </span>
+                        <span className="bg-amber-400/20 text-amber-300 border border-amber-400/40 font-extrabold px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider shadow-2xs">
+                          Flagged
+                        </span>
+                      </div>
+                      <div className="text-3xl font-black text-white tracking-tight flex items-baseline gap-1">
+                        ₹8,420 <span className="text-xs font-semibold text-blue-200">/ month</span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-blue-100 font-medium pt-2 border-t border-white/15">
+                        <span className="flex items-center gap-1.5 text-slate-200">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                          Annual Savings Potential
+                        </span>
+                        <span className="font-extrabold text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-0.5 rounded-md">
+                          ₹1,01,040
+                        </span>
+                      </div>
+                    </div>
+                  )
+                },
+                {
+                  id: 2,
+                  cardClass: "bg-white bg-gradient-to-b from-teal-50 via-white to-emerald-50 text-slate-900 border border-teal-200 shadow-xl text-left",
+                  badgeClass: "w-14 h-14 rounded-2xl bg-teal-100 border border-teal-200 text-teal-700 flex items-center justify-center shadow-2xs",
+                  titleClass: "text-2xl text-slate-900 font-extrabold tracking-tight",
+                  descClass: "text-xs sm:text-sm text-slate-600 font-normal leading-relaxed mt-1",
+                  icon: <Cloud className="w-7 h-7 text-teal-700" />,
+                  title: "Smart Category Budgets",
+                  description: "Spending limits auto-initialize per active month. Sync updates instantly with cloud PostgreSQL database.",
+                  innerPreview: (
+                    <div className="bg-slate-50 border border-teal-200/90 p-4 rounded-xl space-y-3 shadow-sm text-left">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-teal-500" />
+                          Shopping Budget
+                        </span>
+                        <span className="font-extrabold text-teal-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-md">
+                          ₹3,000 / ₹5,000
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-300">
+                        <div className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full w-[60%] rounded-full shadow-xs" />
+                      </div>
+                      <div className="flex justify-between text-[11px] text-slate-500 font-medium pt-0.5">
+                        <span>60% Limit Used</span>
+                        <span className="text-teal-700 font-bold">✓ Synced to DB</span>
+                      </div>
+                    </div>
+                  )
+                }
+              ].map((card, idx) => {
+                // Position relative to active center: 0 = CENTER, 1 = RIGHT, 2 = LEFT
+                const rel = (idx - activeCardIndex + 3) % 3;
+                const isCenter = rel === 0;
+                const isLeft = rel === 2;
+                const isRight = rel === 1;
 
-            {/* Right Card */}
-            <motion.div
-              whileHover={{ scale: 1.01 }}
-              className="bg-slate-900 text-white p-6 rounded-2xl border border-slate-800 shadow-lg lg:rotate-1 hover:rotate-0 transition-all duration-300 space-y-3"
-            >
-              <div className="w-10 h-10 rounded-lg bg-emerald-600/30 text-emerald-400 flex items-center justify-center">
-                <Target className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold">Auto Category Budgets</h3>
-              <p className="text-xs sm:text-sm text-slate-400 font-normal leading-relaxed">
-                Category spending limits auto-initialize per active month. Sync updates instantly with cloud PostgreSQL database.
-              </p>
-              <div className="bg-slate-800 p-3 rounded-lg text-xs space-y-1.5 border border-slate-700">
-                <div className="flex justify-between text-slate-300 font-semibold text-xs">
-                  <span>Shopping Budget</span>
-                  <span className="text-emerald-400 font-bold">₹5,000</span>
-                </div>
-                <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
-                  <div className="bg-emerald-400 h-full w-[60%]" />
-                </div>
-              </div>
-            </motion.div>
+                return (
+                  <motion.div
+                    key={card.id}
+                    onClick={() => setActiveCardIndex(card.id)}
+                    initial={false}
+                    animate={{
+                      x: isCenter ? "0%" : isLeft ? "-56%" : "56%",
+                      scale: 1,
+                      rotateY: isLeft ? 8 : isRight ? -8 : 0,
+                      rotateZ: isLeft ? -3 : isRight ? 3 : 0,
+                      y: isCenter ? 0 : 6,
+                      zIndex: isCenter ? 30 : 10,
+                      opacity: 1,
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 200,
+                      damping: 24,
+                      mass: 0.8,
+                    }}
+                    className={`absolute w-[360px] sm:w-[375px] h-[410px] flex flex-col justify-between p-7 rounded-3xl cursor-pointer shadow-xl ${card.cardClass}`}
+                  >
+                    <div className={card.badgeClass}>
+                      {card.icon}
+                    </div>
+                    <div>
+                      <h3 className={card.titleClass}>
+                        {card.title}
+                      </h3>
+                      <p className={card.descClass}>
+                        {card.description}
+                      </p>
+                    </div>
+
+                    {card.innerPreview}
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Interactive Navigation Indicator Dots */}
+          <div className="flex items-center justify-center gap-2 pt-2">
+            {[0, 1, 2].map((i) => (
+              <button
+                key={i}
+                onClick={() => setActiveCardIndex(i)}
+                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                  activeCardIndex === i ? "w-8 bg-blue-600 shadow-sm" : "w-2.5 bg-slate-300 hover:bg-blue-400"
+                }`}
+                aria-label={`Switch to feature card ${i + 1}`}
+              />
+            ))}
           </div>
         </div>
       </section>
 
       {/* 4. OUR STORY SO FAR SECTION */}
-      <section id="about" className="py-16 bg-slate-100/70 border-b border-slate-200/80">
-        <div className="max-w-3xl mx-auto px-6 text-center space-y-4">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">
+      <section id="about" className="py-16 bg-slate-100/70 border-b border-slate-200/80 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 text-center space-y-4">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
             About Us
           </span>
           <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
@@ -628,10 +754,72 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="pt-1">
             <button
               onClick={() => openAuthModal("register")}
-              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-2xs transition cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-md transition cursor-pointer hover:scale-105 active:scale-95"
             >
               Explore Our Platform
             </button>
+          </div>
+
+          {/* 5-Photo Fan Collage (100% Responsive, Clean Static Display, NO Hover Distortion) */}
+          <div className="pt-2 pb-2 max-w-6xl mx-auto flex items-center justify-center relative px-2 overflow-visible">
+            <div className="flex items-center justify-center relative w-full py-2">
+              
+              {/* Photo 1 (Far Left Polaroid): Team Celebration */}
+              <div
+                className="relative w-28 sm:w-44 lg:w-52 h-40 sm:h-56 lg:h-64 rounded-2xl overflow-hidden shadow-xl shadow-slate-900/15 border-2 sm:border-4 border-white -rotate-6 lg:-rotate-12 z-10 shrink-0 bg-slate-900"
+              >
+                <img
+                  src="/story1.jpg"
+                  alt="Team Celebration"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              {/* Photo 2 (Inner Left Photo): Tech Office */}
+              <div
+                className="relative w-32 sm:w-52 lg:w-60 h-44 sm:h-60 lg:h-70 rounded-2xl overflow-hidden shadow-xl shadow-slate-900/20 border-2 sm:border-4 border-slate-900 -rotate-3 lg:-rotate-6 z-15 -ml-6 sm:-ml-10 lg:-ml-12 shrink-0 bg-slate-900"
+              >
+                <img
+                  src="/story2.jpg"
+                  alt="Tech Office Workstation"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              {/* Photo 3 (Center Main Image Card): Platform Dashboard */}
+              <div
+                className="relative w-[240px] sm:w-[420px] lg:w-[520px] h-[200px] sm:h-[300px] lg:h-[340px] rounded-2xl overflow-hidden shadow-2xl shadow-slate-900/30 border-2 sm:border-4 border-white bg-slate-900 z-20 shrink-0 mx-[-12px] sm:mx-[-20px] lg:mx-[-24px]"
+              >
+                <img
+                  src="/story3.jpg"
+                  alt="SpringFi Financial Dashboard"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              {/* Photo 4 (Inner Right Photo): Co-Working Workspace */}
+              <div
+                className="relative w-32 sm:w-52 lg:w-60 h-44 sm:h-60 lg:h-70 rounded-2xl overflow-hidden shadow-xl shadow-slate-900/20 border-2 sm:border-4 border-white rotate-3 lg:rotate-6 z-15 -mr-6 sm:-mr-10 lg:-mr-12 shrink-0 bg-slate-900"
+              >
+                <img
+                  src="/story4.jpg"
+                  alt="Co-Working Space"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              {/* Photo 5 (Far Right Polaroid): Founders Group Selfie */}
+              <div
+                className="relative w-28 sm:w-44 lg:w-52 h-40 sm:h-56 lg:h-64 rounded-2xl overflow-hidden shadow-xl shadow-slate-900/15 border-2 sm:border-4 border-white rotate-6 lg:rotate-12 z-10 shrink-0 bg-slate-900"
+              >
+                <img
+                  src="/story5.jpg"
+                  alt="Founders Selfie"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+            </div>
           </div>
         </div>
       </section>
